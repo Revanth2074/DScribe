@@ -20,17 +20,7 @@ A responsive patient admission management console built for the **DScribe (Unrid
 
 ## System Architecture
 
-```mermaid
-flowchart LR
-    User["Hospital Staff Browser<br/>(Desktop / Tablet / Mobile)"]
-    FE["Render Static Site<br/>React 18 + Vite SPA"]
-    BE["Render Web Service<br/>FastAPI + Uvicorn<br/>Pydantic v2 + SQLAlchemy 2.0"]
-    DB[("Neon Serverless PostgreSQL<br/>(Pooled via PgBouncer, TLS)")]
-
-    User -- "HTTPS" --> FE
-    FE -- "REST JSON API + CORS<br/>(VITE_API_BASE_URL)" --> BE
-    BE -- "postgresql+psycopg<br/>pool_pre_ping=True" --> DB
-```
+![Careflow System Architecture](sys_archi.png)
 
 ### Request & Data Flow
 
