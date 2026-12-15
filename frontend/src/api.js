@@ -29,11 +29,18 @@ async function request(path, options = {}) {
 export const api = {
   options: ({ signal } = {}) => request('/api/options', { signal }),
   patients: (filters = {}, { signal } = {}) => {
-    const params = new URLSearchParams(Object.entries(filters).filter(([, value]) => value));
+    const entries =
+      filters instanceof URLSearchParams
+        ? [...filters.entries()]
+        : Object.entries(filters).filter(([, value]) => value !== '' && value !== null && value !== undefined);
+    const params = new URLSearchParams(entries);
     return request(`/api/patients${params.size ? `?${params}` : ''}`, { signal });
   },
   create: (data) => request('/api/patients', { method: 'POST', body: JSON.stringify(data) }),
   update: (id, data) => request(`/api/patients/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
   discharge: (id) => request(`/api/patients/${id}/discharge`, { method: 'PATCH' }),
   remove: (id) => request(`/api/patients/${id}`, { method: 'DELETE' }),
+  analytics: ({ signal } = {}) => request('/api/analytics', { signal }),
+  patientActivities: (id, { signal } = {}) => request(`/api/patients/${id}/activities`, { signal }),
+  activities: (limit = 50, { signal } = {}) => request(`/api/activities?limit=${limit}`, { signal }),
 };

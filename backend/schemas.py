@@ -1,7 +1,7 @@
 import re
 from datetime import date, datetime
 from zoneinfo import ZoneInfo
-from typing import Literal
+from typing import Any, Literal, Optional
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 from constants import GENDERS, WARDS, DEPARTMENTS, DOCTORS, STATUSES
 
@@ -70,3 +70,47 @@ class PatientRead(PatientFields):
     status: Literal["Admitted", "Discharged"]
     created_at: datetime
     updated_at: datetime
+
+
+class PatientPage(BaseModel):
+    items: list[PatientRead]
+    total: int
+    page: int
+    limit: int
+    total_pages: int
+
+
+class ActivityRead(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: int
+    patient_id: Optional[int]
+    patient_name: str
+    action: str
+    description: str
+    actor: str
+    changes: Optional[dict[str, Any]] = None
+    created_at: datetime
+
+
+class DepartmentCount(BaseModel):
+    department: str
+    count: int
+
+
+class WardCount(BaseModel):
+    ward: str
+    count: int
+
+
+class DailyAdmission(BaseModel):
+    date: str
+    count: int
+
+
+class AnalyticsResponse(BaseModel):
+    total_patients: int
+    admitted: int
+    discharged: int
+    by_department: list[DepartmentCount]
+    by_ward: list[WardCount]
+    daily_admissions: list[DailyAdmission]

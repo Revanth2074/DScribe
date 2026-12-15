@@ -3,6 +3,8 @@ from zoneinfo import ZoneInfo
 
 from database import Base, SessionLocal, engine
 from models import Patient
+import activity_model  # noqa: F401
+from activity_service import log_activity
 from schemas import PatientCreate
 
 
@@ -138,7 +140,18 @@ def seed_patients() -> int:
             )
             if exists:
                 continue
-            db.add(Patient(**payload.model_dump(), status=status_value))
+            patient = Patient(**payload.model_dump(), status=status_value)
+            db.add(patient)
+            db.flush()
+            log_activity(db, patient, "CREATED", f"Patient admitted to {patient.ward} ({patient.department}).")
+            if status_value == "Discharged":
+                log_activity(
+                    db,
+                    patient,
+                    "DISCHARGED",
+                    "Status changed from Admitted to Discharged.",
+                    changes={"status": {"from": "Admitted", "to": "Discharged"}},
+                )
             inserted += 1
         db.commit()
     finally:

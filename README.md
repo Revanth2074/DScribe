@@ -11,7 +11,7 @@ A responsive patient admission management console built for the **DScribe (Unrid
 
 ## Tech Stack
 
-- **Frontend:** React 18, Vite, Lucide Icons, custom responsive CSS (Desktop, Tablet & Mobile)
+- **Frontend:** React 18, Vite, Recharts, Lucide Icons, custom responsive CSS (Desktop, Tablet & Mobile)
 - **Backend:** Python 3.11, FastAPI, Pydantic v2, SQLAlchemy 2.0, Uvicorn
 - **Database:** Neon Serverless PostgreSQL (production) · SQLite (local development)
 - **Hosting:** Render Static Site (Frontend) + Render Web Service (Backend)
@@ -48,13 +48,13 @@ flowchart LR
 ## Features
 
 - **Admit Patient:** Modal form with live client & server validation (`POST /api/patients`).
-- **Patient Directory:** Responsive table on desktop and card grid on mobile/tablet (`GET /api/patients`).
-- **Search & Multi-Filter:** Debounced case-insensitive name search (`ILIKE`) combined with Ward, Department, Doctor, and Status filters (`AND` logic).
+- **Patient Directory & Pagination:** Server-side paginated directory (`page`, `limit`, `total`, `total_pages`) with responsive desktop table and mobile/tablet card grid (`GET /api/patients`).
+- **Advanced Search & Multi-Filter:** Debounced search across patient name, doctor, department, ward, and exact patient ID, combined with Ward, Department, Doctor, Status, and Admission Date Range (`start_date`, `end_date`) filters.
+- **Dashboard Analytics:** Hospital-wide totals, 14-day admissions trend, department distribution, and active ward patient counts (`GET /api/analytics`) visualized with Recharts.
+- **Patient Activity History:** Permanent audit trail recording `CREATED`, `UPDATED` (field-level diffs), `DISCHARGED`, and `DELETED` events (retained even after patient deletion) via per-patient history modal and global Activity Log (`GET /api/patients/{id}/activities`, `GET /api/activities`).
 - **Sorting:** Sort by recently added, admission date (newest/oldest), name (`A–Z`), or age (`?sort=`).
-- **Edit Patient:** Pre-filled edit modal with full validation (`PUT /api/patients/{id}`).
-- **Discharge Patient:** One-click status update from `Admitted` to `Discharged` (`PATCH /api/patients/{id}/discharge`).
-- **Delete with Confirmation:** Explicit confirmation modal displaying patient name and ward (`DELETE /api/patients/{id}`).
-- **Extras:** Clickable status stat cards, CSV export of the current filtered view, and keyboard shortcuts (`/` to focus search, `Esc` to close modals).
+- **Edit, Discharge & Delete:** Pre-filled edit modal (`PUT`), one-click discharge (`PATCH`), and explicit delete confirmation (`DELETE`).
+- **Extras:** Clickable status stat cards, CSV export of the active page, and keyboard shortcuts (`/` to focus search, `Esc` to close modals).
 
 ---
 
@@ -64,11 +64,14 @@ flowchart LR
 | :--- | :--- | :--- |
 | `GET` | `/api/health` | Database connectivity health check |
 | `GET` | `/api/options` | Allowed dropdown lists (genders, wards, departments, doctors, statuses) |
-| `GET` | `/api/patients` | List patients with optional `search`, `ward`, `department`, `doctor`, `status`, `sort` |
-| `POST` | `/api/patients` | Validate & admit a new patient |
-| `PUT` | `/api/patients/{id}` | Validate & update patient details |
-| `PATCH` | `/api/patients/{id}/discharge` | Mark an admitted patient as `Discharged` |
-| `DELETE` | `/api/patients/{id}` | Permanently delete a patient record |
+| `GET` | `/api/analytics` | Hospital-wide totals, 14-day daily admissions, department & ward counts |
+| `GET` | `/api/patients` | Paginated patients with `page`, `limit`, `search`, `ward`, `department`, `doctor`, `status`, `start_date`, `end_date`, `sort` |
+| `POST` | `/api/patients` | Validate & admit a new patient (logs `CREATED` activity) |
+| `PUT` | `/api/patients/{id}` | Validate & update patient details (logs `UPDATED` field diff) |
+| `PATCH` | `/api/patients/{id}/discharge` | Mark an admitted patient as `Discharged` (logs `DISCHARGED` activity) |
+| `DELETE` | `/api/patients/{id}` | Permanently delete a patient record (logs `DELETED` activity and retains audit entry) |
+| `GET` | `/api/patients/{id}/activities` | Newest-first activity history for a patient |
+| `GET` | `/api/activities` | Global recent hospital activity feed |
 
 ---
 
@@ -77,11 +80,13 @@ flowchart LR
 ```text
 DScribe/
 ├── backend/
+│   ├── activity_model.py   # PatientActivity audit trail ORM model
+│   ├── activity_service.py # Diff builder & activity logger
 │   ├── constants.py        # Allowed dropdown values (genders, wards, departments, doctors, statuses)
 │   ├── database.py         # SQLAlchemy engine, dotenv loading, Neon-safe pooling
 │   ├── main.py             # FastAPI app, CORS, REST endpoints
 │   ├── models.py           # Patient SQLAlchemy model & indexes
-│   ├── schemas.py          # Pydantic v2 validation schemas
+│   ├── schemas.py          # Pydantic v2 validation & response schemas
 │   ├── seed.py             # Idempotent sample patient seeder
 │   ├── requirements.txt    # Python dependencies
 │   ├── .env.example        # Sample backend environment variables
@@ -89,7 +94,11 @@ DScribe/
 ├── frontend/
 │   ├── src/
 │   │   ├── components/
-│   │   │   └── PatientModal.jsx
+│   │   │   ├── ActivityTimeline.jsx
+│   │   │   ├── Analytics.jsx
+│   │   │   ├── DepartmentChart.jsx
+│   │   │   ├── PatientModal.jsx
+│   │   │   └── WardChart.jsx
 │   │   ├── api.js          # Fetch wrapper & 422 error formatter
 │   │   ├── App.jsx         # Dashboard, filters, sorting, CSV export, modals
 │   │   ├── main.jsx
