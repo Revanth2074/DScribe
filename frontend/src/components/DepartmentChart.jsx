@@ -18,7 +18,8 @@ export default function DepartmentChart({ data = [] }) {
               <YAxis
                 type="category"
                 dataKey="department"
-                width={118}
+                width={126}
+                interval={0}
                 tick={{ fontSize: 12, fill: '#3f5067' }}
                 axisLine={false}
                 tickLine={false}
@@ -28,7 +29,7 @@ export default function DepartmentChart({ data = [] }) {
                 contentStyle={{ borderRadius: 8, border: '1px solid #dfe6ef', fontSize: 12 }}
                 formatter={(value) => [`${value} admitted`, 'Patients']}
               />
-              <Bar dataKey="count" fill="#2578c7" radius={[0, 6, 6, 0]} barSize={18} />
+              <Bar dataKey="count" fill="#2578c7" radius={[0, 6, 6, 0]} barSize={16} isAnimationActive={false} />
             </BarChart>
           </ResponsiveContainer>
         </div>

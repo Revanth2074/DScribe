@@ -40,8 +40,8 @@ flowchart LR
 2. **API & Validation Layer (`backend/`)**:
    - FastAPI handles CORS (`ALLOWED_ORIGINS`) and exposes REST endpoints under `/api/*`.
    - Pydantic v2 (`schemas.py`) enforces strict validation (letters-only name, age `0–120`, allowed dropdown options from `constants.py`, and non-future admission date evaluated in `Asia/Kolkata` / IST) and returns field-level `422` errors.
-3. **Persistence Layer (`backend/database.py`, `backend/models.py`)**:
-   - SQLAlchemy ORM manages the indexed `patients` table (`ix_patients_name`, `ix_patients_ward_department_doctor`) with `pool_pre_ping=True` and `pool_recycle=300` for resilient Neon serverless connections.
+3. **Persistence Layer (`backend/database.py`, `backend/models.py`, `backend/activity_model.py`)**:
+   - SQLAlchemy ORM manages the indexed `patients` table (`ix_patients_name`, `ix_patients_ward_department_doctor`) and `patient_activities` audit table with `pool_pre_ping=True` and `pool_recycle=300` for resilient Neon serverless connections.
 
 ---
 
@@ -54,7 +54,7 @@ flowchart LR
 - **Patient Activity History:** Permanent audit trail recording `CREATED`, `UPDATED` (field-level diffs), `DISCHARGED`, and `DELETED` events (retained even after patient deletion) via per-patient history modal and global Activity Log (`GET /api/patients/{id}/activities`, `GET /api/activities`).
 - **Sorting:** Sort by recently added, admission date (newest/oldest), name (`A–Z`), or age (`?sort=`).
 - **Edit, Discharge & Delete:** Pre-filled edit modal (`PUT`), one-click discharge (`PATCH`), and explicit delete confirmation (`DELETE`).
-- **Extras:** Clickable status stat cards, CSV export of the active page, and keyboard shortcuts (`/` to focus search, `Esc` to close modals).
+- **Extras:** Live real-time system clock (topbar and sidebar), clickable status stat cards, CSV export of the active page, and keyboard shortcuts (`/` to focus search, `Esc` to close modals).
 
 ---
 
@@ -124,7 +124,7 @@ pip install -r requirements.txt
 cp .env.example .env  # Windows PowerShell: Copy-Item .env.example .env
 uvicorn main:app --reload --port 8000
 ```
-- Optional sample data: `python seed.py`
+- Optional sample data (60 patients spanning 3 months + activity log entries): `python seed.py`
 - Swagger API docs: http://localhost:8000/docs
 
 ### 2. Frontend
@@ -162,7 +162,11 @@ pytest -q
 
 ## Screenshots
 
-> Add desktop and mobile screenshots of the live app under `screenshots/` (e.g., `screenshots/desktop.png` and `screenshots/mobile.png`) and embed them here before submission.
+### Desktop View
+![Careflow Desktop Dashboard](screenshots/desktop.png)
+
+### Mobile View
+<img src="screenshots/mobile.png" alt="Careflow Mobile Dashboard" width="380" />
 
 ---
 

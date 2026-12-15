@@ -71,6 +71,7 @@ export default function Analytics({ analytics, expanded, onToggle }) {
                     stroke="#8264cb"
                     strokeWidth={2.2}
                     fill="url(#admissionsFill)"
+                    isAnimationActive={false}
                   />
                 </AreaChart>
               </ResponsiveContainer>
