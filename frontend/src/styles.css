@@ -249,13 +249,19 @@ button {
   gap: 18px;
 }
 
+.live-clock,
+.live-time {
+  font-variant-numeric: tabular-nums;
+}
+
 .today-label {
   display: flex;
   align-items: center;
   gap: 7px;
-  color: #67778c;
+  color: #53647a;
   font-size: 13px;
   font-weight: 500;
+  white-space: nowrap;
 }
 
 .avatar {
@@ -1709,8 +1715,12 @@ button {
     padding: 12px 16px;
   }
 
-  .today-label {
+  .today-label .live-date {
     display: none;
+  }
+
+  .today-label {
+    font-size: 12px;
   }
 }
 

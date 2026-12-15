@@ -329,7 +329,10 @@ export default function App() {
           <p>A clear view of every patient, every ward, every day.</p>
         </div>
         <div className="sidebar-bottom">
-          <div className="online-dot" /> System workspace <span>•</span> Demo
+          <div className="online-dot" />
+          <span>System time</span>
+          <span>•</span>
+          <LiveClock mode="time" />
         </div>
       </aside>
       <main className="main-area">
@@ -355,9 +358,9 @@ export default function App() {
                 Activity
               </button>
             </div>
-            <span className="today-label">
-              <Clock3 size={15} />{' '}
-              {new Date().toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' })}
+            <span className="today-label" title="System real-time clock">
+              <Clock3 size={15} />
+              <LiveClock mode="full" />
             </span>
             <div className="avatar">CF</div>
           </div>
@@ -792,6 +795,28 @@ export default function App() {
         </div>
       )}
     </div>
+  );
+}
+
+function LiveClock({ mode = 'full' }) {
+  const [now, setNow] = useState(() => new Date());
+
+  useEffect(() => {
+    const timer = setInterval(() => setNow(new Date()), 1000);
+    return () => clearInterval(timer);
+  }, []);
+
+  const dateText = now.toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' });
+  const timeText = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+
+  if (mode === 'time') {
+    return <span className="live-time">{timeText}</span>;
+  }
+  return (
+    <span className="live-clock">
+      <span className="live-date">{dateText} · </span>
+      <span className="live-time">{timeText}</span>
+    </span>
   );
 }
 
